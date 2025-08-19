@@ -38,7 +38,9 @@ def create_app(config_class=None):
     
     # Register blueprints
     from .routes.main import main_bp
+    from .routes.pdf import pdf_bp
     app.register_blueprint(main_bp)
+    app.register_blueprint(pdf_bp)
     
     return app
 

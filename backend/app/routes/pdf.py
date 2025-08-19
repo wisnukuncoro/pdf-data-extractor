@@ -5,6 +5,7 @@ import os
 from flask import Blueprint, request, jsonify, current_app
 
 from ..utils.file_handler import save_uploaded_file, cleanup_file
+from ..services.text_extractor import TextExtractor
 
 
 pdf_bp = Blueprint('pdf', __name__, url_prefix='/api/pdf')
@@ -102,3 +103,89 @@ def format_file_size(size_bytes):
             return f"{size_bytes:.2f} {unit}"
         size_bytes /= 1024
     return f"{size_bytes:.2f} TB"
+
+
+@pdf_bp.route('/extract/text', methods=['POST'])
+def extract_text():
+    """
+    Extract text from uploaded PDF.
+    
+    Expects JSON body with:
+        - filepath: Path to the uploaded PDF file.
+        - page (optional): Specific page number to extract.
+        - start_page (optional): Start of page range.
+        - end_page (optional): End of page range.
+    
+    Returns:
+        JSON response with extracted text.
+    """
+    data = request.get_json()
+    
+    if not data or 'filepath' not in data:
+        return jsonify({
+            'success': False,
+            'error': 'filepath is required'
+        }), 400
+    
+    filepath = data['filepath']
+    
+    if not os.path.exists(filepath):
+        return jsonify({
+            'success': False,
+            'error': 'File not found'
+        }), 404
+    
+    extractor = TextExtractor(filepath)
+    
+    # Handle different extraction modes
+    if 'page' in data:
+        result = extractor.extract_text_from_page(data['page'])
+    elif 'start_page' in data and 'end_page' in data:
+        result = extractor.extract_text_range(data['start_page'], data['end_page'])
+    else:
+        result = extractor.extract_all_text()
+    
+    if result['success']:
+        return jsonify(result)
+    else:
+        return jsonify(result), 400
+
+
+@pdf_bp.route('/search', methods=['POST'])
+def search_text():
+    """
+    Search for text within a PDF.
+    
+    Expects JSON body with:
+        - filepath: Path to the uploaded PDF file.
+        - query: Text to search for.
+        - case_sensitive (optional): Whether search is case-sensitive.
+    
+    Returns:
+        JSON response with search results.
+    """
+    data = request.get_json()
+    
+    if not data or 'filepath' not in data or 'query' not in data:
+        return jsonify({
+            'success': False,
+            'error': 'filepath and query are required'
+        }), 400
+    
+    filepath = data['filepath']
+    query = data['query']
+    case_sensitive = data.get('case_sensitive', False)
+    
+    if not os.path.exists(filepath):
+        return jsonify({
+            'success': False,
+            'error': 'File not found'
+        }), 404
+    
+    extractor = TextExtractor(filepath)
+    result = extractor.search_text(query, case_sensitive)
+    
+    if result['success']:
+        return jsonify(result)
+    else:
+        return jsonify(result), 400

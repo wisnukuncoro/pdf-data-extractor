@@ -7,6 +7,7 @@ from flask import Blueprint, request, jsonify, current_app
 from ..utils.file_handler import save_uploaded_file, cleanup_file
 from ..services.text_extractor import TextExtractor
 from ..services.table_extractor import TableExtractor
+from ..services.metadata_extractor import MetadataExtractor
 
 
 pdf_bp = Blueprint('pdf', __name__, url_prefix='/api/pdf')
@@ -262,6 +263,78 @@ def get_table_summary():
     
     extractor = TableExtractor(filepath)
     result = extractor.get_table_summary()
+    
+    if result['success']:
+        return jsonify(result)
+    else:
+        return jsonify(result), 400
+
+
+@pdf_bp.route('/extract/metadata', methods=['POST'])
+def extract_metadata():
+    """
+    Extract metadata from uploaded PDF.
+    
+    Expects JSON body with:
+        - filepath: Path to the uploaded PDF file.
+    
+    Returns:
+        JSON response with document metadata.
+    """
+    data = request.get_json()
+    
+    if not data or 'filepath' not in data:
+        return jsonify({
+            'success': False,
+            'error': 'filepath is required'
+        }), 400
+    
+    filepath = data['filepath']
+    
+    if not os.path.exists(filepath):
+        return jsonify({
+            'success': False,
+            'error': 'File not found'
+        }), 404
+    
+    extractor = MetadataExtractor(filepath)
+    result = extractor.extract_metadata()
+    
+    if result['success']:
+        return jsonify(result)
+    else:
+        return jsonify(result), 400
+
+
+@pdf_bp.route('/security', methods=['POST'])
+def get_security_info():
+    """
+    Get security information about the PDF.
+    
+    Expects JSON body with:
+        - filepath: Path to the uploaded PDF file.
+    
+    Returns:
+        JSON response with security information.
+    """
+    data = request.get_json()
+    
+    if not data or 'filepath' not in data:
+        return jsonify({
+            'success': False,
+            'error': 'filepath is required'
+        }), 400
+    
+    filepath = data['filepath']
+    
+    if not os.path.exists(filepath):
+        return jsonify({
+            'success': False,
+            'error': 'File not found'
+        }), 404
+    
+    extractor = MetadataExtractor(filepath)
+    result = extractor.get_security_info()
     
     if result['success']:
         return jsonify(result)

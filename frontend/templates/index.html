@@ -14,8 +14,96 @@
         </header>
         
         <main>
-            <p>Application is loading...</p>
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📄</div>
+                    <h3>Upload PDF File</h3>
+                    <p>Drag and drop your PDF here or click to browse</p>
+                    <input type="file" id="fileInput" accept=".pdf" hidden>
+                    <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+                </div>
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <div class="file-details">
+                        <span class="file-name" id="fileName"></span>
+                        <span class="file-size" id="fileSize"></span>
+                    </div>
+                    <button class="btn btn-danger btn-sm" id="removeFile">Remove</button>
+                </div>
+            </section>
+            
+            <!-- Extraction Options -->
+            <section class="options-section" id="optionsSection" style="display: none;">
+                <h3>Extraction Options</h3>
+                <div class="options-grid">
+                    <div class="option-card" data-type="text">
+                        <div class="option-icon">📝</div>
+                        <h4>Text</h4>
+                        <p>Extract all text content</p>
+                    </div>
+                    <div class="option-card" data-type="tables">
+                        <div class="option-icon">📊</div>
+                        <h4>Tables</h4>
+                        <p>Extract tabular data</p>
+                    </div>
+                    <div class="option-card" data-type="metadata">
+                        <div class="option-icon">ℹ️</div>
+                        <h4>Metadata</h4>
+                        <p>Document properties</p>
+                    </div>
+                    <div class="option-card" data-type="all">
+                        <div class="option-icon">🔄</div>
+                        <h4>All</h4>
+                        <p>Complete extraction</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-lg" id="extractBtn">Extract Data</button>
+            </section>
+            
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h3>Extraction Results</h3>
+                    <div class="results-actions">
+                        <button class="btn btn-secondary" id="exportJsonBtn">Export JSON</button>
+                        <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+                        <button class="btn btn-secondary" id="newExtractBtn">New Extraction</button>
+                    </div>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" data-tab="text">Text</button>
+                    <button class="tab" data-tab="tables">Tables</button>
+                    <button class="tab" data-tab="metadata">Metadata</button>
+                </div>
+                
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <div class="tab-pane active" id="textTab">
+                        <div class="text-content" id="textContent"></div>
+                    </div>
+                    <div class="tab-pane" id="tablesTab">
+                        <div class="tables-content" id="tablesContent"></div>
+                    </div>
+                    <div class="tab-pane" id="metadataTab">
+                        <div class="metadata-content" id="metadataContent"></div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                <div class="spinner"></div>
+                <p>Processing PDF...</p>
+            </div>
         </main>
+        
+        <footer>
+            <p>&copy; 2025 PDF Data Extractor. Built for data extraction demonstration.</p>
+        </footer>
     </div>
+    
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

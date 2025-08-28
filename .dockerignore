@@ -1,0 +1,23 @@
+# Ignore everything
+*
+
+# Except these files/folders
+!backend/
+!frontend/
+!Dockerfile
+!docker-compose.yml
+!nginx.conf
+!requirements.txt
+
+# Still ignore these within allowed folders
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.git
+**/.gitignore
+**/tests/
+**/.pytest_cache/
+**/uploads/
+**/temp/
+**/.env
+**/*.log

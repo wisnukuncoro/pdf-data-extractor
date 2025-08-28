@@ -82,6 +82,12 @@ function setupEventListeners() {
     document.getElementById('exportJsonBtn').addEventListener('click', exportAsJson);
     document.getElementById('exportCsvBtn').addEventListener('click', exportAsCsv);
     document.getElementById('newExtractBtn').addEventListener('click', resetApp);
+    
+    // Search functionality
+    document.getElementById('searchBtn').addEventListener('click', handleSearch);
+    document.getElementById('searchInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleSearch();
+    });
 }
 
 /**
@@ -403,6 +409,95 @@ function displayMetadataResults(data) {
     
     html += '</div>';
     elements.metadataContent.innerHTML = html;
+}
+
+/**
+ * Handle search within PDF.
+ */
+async function handleSearch() {
+    const query = document.getElementById('searchInput').value.trim();
+    
+    if (!query) {
+        showError('Please enter a search term.');
+        return;
+    }
+    
+    if (!state.filepath) {
+        showError('Please upload a file first.');
+        return;
+    }
+    
+    showLoading(true);
+    
+    try {
+        const response = await fetch(`${API_BASE}/search`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                filepath: state.filepath,
+                query: query,
+                case_sensitive: false
+            })
+        });
+        
+        const result = await response.json();
+        displaySearchResults(result, query);
+        
+        // Switch to search tab
+        const searchTab = document.querySelector('.tab[data-tab="search"]');
+        handleTabClick(searchTab);
+        
+    } catch (error) {
+        showError('Search failed. Please try again.');
+    } finally {
+        showLoading(false);
+    }
+}
+
+/**
+ * Display search results.
+ */
+function displaySearchResults(data, query) {
+    const searchResults = document.getElementById('searchResults');
+    
+    if (!data.success) {
+        searchResults.innerHTML = `<p class="error">Error: ${data.error}</p>`;
+        return;
+    }
+    
+    if (data.total_matches === 0) {
+        searchResults.innerHTML = `<p>No matches found for "${escapeHtml(query)}".</p>`;
+        return;
+    }
+    
+    let html = `<div class="search-summary">Found ${data.total_matches} match(es) for "${escapeHtml(query)}"</div>`;
+    
+    data.matches.forEach(match => {
+        html += `<div class="search-result-item">
+            <div class="page-number">Page ${match.page_number} (${match.count} match${match.count > 1 ? 'es' : ''})</div>`;
+        
+        match.contexts.forEach(context => {
+            // Highlight the search term
+            const highlightedContext = highlightSearchTerm(context, query);
+            html += `<div class="context">${highlightedContext}</div>`;
+        });
+        
+        html += '</div>';
+    });
+    
+    searchResults.innerHTML = html;
+}
+
+/**
+ * Highlight search term in context.
+ */
+function highlightSearchTerm(text, term) {
+    const escapedText = escapeHtml(text);
+    const escapedTerm = escapeHtml(term);
+    const regex = new RegExp(`(${escapedTerm})`, 'gi');
+    return escapedText.replace(regex, '<mark>$1</mark>');
 }
 
 /**

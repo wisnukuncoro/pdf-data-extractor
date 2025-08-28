@@ -71,11 +71,18 @@
                     </div>
                 </div>
                 
+                <!-- Search Box -->
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search within extracted text...">
+                    <button class="btn btn-secondary" id="searchBtn">Search</button>
+                </div>
+                
                 <!-- Tabs -->
                 <div class="tabs">
                     <button class="tab active" data-tab="text">Text</button>
                     <button class="tab" data-tab="tables">Tables</button>
                     <button class="tab" data-tab="metadata">Metadata</button>
+                    <button class="tab" data-tab="search">Search Results</button>
                 </div>
                 
                 <!-- Tab Content -->
@@ -88,6 +95,9 @@
                     </div>
                     <div class="tab-pane" id="metadataTab">
                         <div class="metadata-content" id="metadataContent"></div>
+                    </div>
+                    <div class="tab-pane" id="searchTab">
+                        <div class="search-results" id="searchResults"></div>
                     </div>
                 </div>
             </section>
